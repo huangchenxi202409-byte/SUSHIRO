@@ -1363,3 +1363,57 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 </script>
 </body>
 </html>
+
+
+<script>
+/* Mobile sound + haptic feedback */
+(() => {
+  let audioContext;
+  let lastClearAt = 0;
+  const getAudio = () => {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return null;
+    if (!audioContext) audioContext = new AudioEngine();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    return audioContext;
+  };
+  const tone = (frequency, duration, volume, when = 0) => {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(frequency, ctx.currentTime + when);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime + when);
+    gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + when + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + when + duration);
+    oscillator.connect(gain).connect(ctx.destination);
+    oscillator.start(ctx.currentTime + when);
+    oscillator.stop(ctx.currentTime + when + duration + 0.02);
+  };
+  const tapFeedback = () => tone(660, 0.065, 0.075);
+  const clearFeedback = () => {
+    const now = Date.now();
+    if (now - lastClearAt < 320) return;
+    lastClearAt = now;
+    tone(660, 0.09, 0.09);
+    tone(880, 0.12, 0.10, 0.07);
+    tone(1100, 0.16, 0.08, 0.14);
+    if (navigator.vibrate) navigator.vibrate([28, 35, 55]);
+  };
+  document.addEventListener('pointerdown', event => {
+    const target = event.target.closest && event.target.closest('.card, #btnStart, #btnRetry, #btnNext, .tool');
+    if (!target) return;
+    getAudio();
+    if (target.classList.contains('card')) tapFeedback();
+  }, { passive: true });
+  new MutationObserver(changes => {
+    for (const change of changes) {
+      if (change.target.classList && change.target.classList.contains('clearing')) {
+        clearFeedback();
+        break;
+      }
+    }
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+</script>
