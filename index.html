@@ -1435,13 +1435,14 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
     level = Math.max(1, Number(level) || 1);
     const layerCount = Math.min(12, 3 + Math.floor((level - 1) / 1.5));
     const total = Math.min(180, 24 + (level - 1) * 9);
-    const kinds = Math.min(originalTypes.length + extras.length, 4 + Math.floor((level - 1) * .55));
+    const kinds = Math.min(9, 4 + Math.floor((level - 1) * .55));
     return {layerCount, total: Math.ceil(total / 3) * 3, kinds};
   };
   const originalBuild = buildLevel;
   buildLevel = function(level) {
-    const unlocked = level < 3 ? 0 : Math.min(extras.length, Math.floor((level - 1) / 2));
-    SUSHI_TYPES.splice(0, SUSHI_TYPES.length, ...originalTypes, ...extras.slice(0, unlocked));
+    const unlocked = Math.min(extras.length, 1 + Math.floor((level - 1) / 2));
+    const regularCount = Math.min(originalTypes.length, 3 + Math.floor((level - 1) * .45));
+    SUSHI_TYPES.splice(0, SUSHI_TYPES.length, ...originalTypes.slice(0, regularCount), ...extras.slice(0, unlocked));
     return originalBuild(level);
   };
 })();
