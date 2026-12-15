@@ -1418,7 +1418,7 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 })();
 </script>
 
-<!-- Playable Japanese item tiles and steeper level progression -->
+<!-- Rich playable Japanese item tiles and progressive layers -->
 <script>
 (() => {
   const originalTypes = SUSHI_TYPES.slice();
@@ -1429,19 +1429,24 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
     {id:"ginger",name:"Pickled Ginger",photo:art('<path d="M18 57q15-29 32-8Q59 24 78 43Q62 76 40 71Q24 78 18 57" fill="#ffafa9" stroke="#e26c73" stroke-width="3"/><path d="M25 57q14-14 29-4M39 68q12-15 26-7M47 42q8 12 22 9" fill="none" stroke="#ffe2d5" stroke-width="4" stroke-linecap="round"/>')},
     {id:"tea",name:"Green Tea",photo:art('<path d="M28 30h44v46q-22 16-44 0z" fill="#f1e7d2" stroke="#46637c" stroke-width="4"/><path d="M72 42q17 2 10 19q-4 8-10 5" fill="none" stroke="#46637c" stroke-width="4"/><ellipse cx="50" cy="34" rx="20" ry="8" fill="#78973c"/><path d="M31 55h39M31 65h39" stroke="#91abc0" stroke-width="3" opacity=".8"/>')},
     {id:"dish",name:"Sauce Dish",photo:art('<ellipse cx="50" cy="57" rx="35" ry="21" fill="#233d60" stroke="#9a765b" stroke-width="4"/><ellipse cx="50" cy="52" rx="27" ry="13" fill="#4f6d98"/><ellipse cx="50" cy="52" rx="18" ry="8" fill="#1c304d"/>')},
-    {id:"chopsticks",name:"Chopsticks",photo:art('<g transform="rotate(-35 50 50)"><rect x="12" y="35" width="76" height="8" rx="4" fill="#7b4427"/><rect x="12" y="56" width="76" height="8" rx="4" fill="#5b2e1c"/><path d="M72 35h12M72 56h12" stroke="#edc779" stroke-width="3"/></g>')}
+    {id:"chopsticks",name:"Chopsticks",photo:art('<g transform="rotate(-35 50 50)"><rect x="12" y="35" width="76" height="8" rx="4" fill="#7b4427"/><rect x="12" y="56" width="76" height="8" rx="4" fill="#5b2e1c"/><path d="M72 35h12M72 56h12" stroke="#edc779" stroke-width="3"/></g>')},
+    {id:"miso",name:"Miso Soup",photo:art('<path d="M18 42h64l-8 32q-24 16-48 0z" fill="#8d241e" stroke="#5b1a19" stroke-width="4"/><ellipse cx="50" cy="42" rx="32" ry="12" fill="#472719"/><ellipse cx="50" cy="42" rx="22" ry="7" fill="#cf9161"/><rect x="42" y="37" width="10" height="8" rx="2" fill="#e9d2a8"/><circle cx="62" cy="42" r="4" fill="#4e8a45"/>')},
+    {id:"edamame",name:"Edamame",photo:art('<path d="M21 65q5-38 31-38q24 0 28 32q-24 26-59 6z" fill="#60a940" stroke="#367429" stroke-width="4"/><circle cx="38" cy="51" r="9" fill="#9ad15b"/><circle cx="52" cy="47" r="9" fill="#9ad15b"/><circle cx="65" cy="53" r="9" fill="#9ad15b"/>')},
+    {id:"tamago",name:"Tamago",photo:art('<rect x="19" y="28" width="62" height="46" rx="15" fill="#fff9e9" stroke="#ddc7a7" stroke-width="3"/><rect x="24" y="35" width="52" height="23" rx="7" fill="#f6cb37"/><rect x="44" y="28" width="12" height="46" rx="4" fill="#2e6d41"/>')},
+    {id:"onigiri",name:"Onigiri",photo:art('<path d="M50 16Q82 62 74 80H26Q18 62 50 16z" fill="#fffaf0" stroke="#d7c7ad" stroke-width="4"/><path d="M36 65h28v15H36z" fill="#294d3b"/><circle cx="50" cy="47" r="5" fill="#e86b5c"/>')},
+    {id:"ramen",name:"Ramen",photo:art('<path d="M16 40h68l-8 35q-26 18-52 0z" fill="#f8f0dc" stroke="#b8432b" stroke-width="4"/><ellipse cx="50" cy="42" rx="34" ry="13" fill="#cf8f43"/><path d="M28 41q8-10 16 0t16 0t16 0" fill="none" stroke="#f6df71" stroke-width="4"/><circle cx="62" cy="42" r="6" fill="#f4e7d2"/><circle cx="39" cy="41" r="5" fill="#4f9648"/>')}
   ];
   levelCurve = function(level) {
     level = Math.max(1, Number(level) || 1);
     const layerCount = Math.min(12, 3 + Math.floor((level - 1) / 1.5));
-    const total = Math.min(180, 24 + (level - 1) * 9);
-    const kinds = Math.min(9, 4 + Math.floor((level - 1) * .55));
+    const total = Math.min(180, 30 + (level - 1) * 10);
+    const kinds = Math.min(15, 7 + Math.floor((level - 1) * .8));
     return {layerCount, total: Math.ceil(total / 3) * 3, kinds};
   };
   const originalBuild = buildLevel;
   buildLevel = function(level) {
-    const unlocked = Math.min(extras.length, 1 + Math.floor((level - 1) / 2));
-    const regularCount = Math.min(originalTypes.length, 3 + Math.floor((level - 1) * .45));
+    const unlocked = Math.min(extras.length, 4 + Math.floor((level - 1) * 1.25));
+    const regularCount = Math.min(originalTypes.length, 3 + Math.floor((level - 1) * .5));
     SUSHI_TYPES.splice(0, SUSHI_TYPES.length, ...originalTypes.slice(0, regularCount), ...extras.slice(0, unlocked));
     return originalBuild(level);
   };
