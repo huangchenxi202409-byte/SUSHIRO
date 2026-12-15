@@ -1418,7 +1418,7 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 })();
 </script>
 
-<!-- Individually prepared food photos: gentle early progression -->
+<!-- Individually prepared food photos: scattered board and consecutive-match rules -->
 <script>
 (() => {
   const originalTypes = SUSHI_TYPES.slice();
@@ -1441,12 +1441,48 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
     {id:"sake",name:"Kikusui Sake",photo:asset("tile-sake"),zoomTile:true},
     {id:"avocado",name:"Avocado Tempura Chili Mayo",photo:asset("tile-avocado"),zoomTile:true}
   ];
+  const baseMakeSlots = makeSlots;
+  makeSlots = function(layerCount, total) {
+    const slots = baseMakeSlots(layerCount, total);
+    const cx = (CFG.cols - 1) / 2, cy = (CFG.rows - 1) / 2;
+    slots.forEach(s => {
+      const offX = s.odd ? .5 : 0, offY = s.odd ? .5 : 0;
+      const dx = s.c + offX - cx, dy = s.r + offY - cy;
+      const angle = (s.c * 1.91 + s.r * 2.73 + s.layer * 1.37);
+      // Push edge cards outward and add controlled offsets, breaking the square grid.
+      s.gx += dx * .18 + Math.sin(angle) * .20;
+      s.gy += dy * .15 + Math.cos(angle * 1.21) * .16 - s.layer * .025;
+    });
+    return slots;
+  };
   levelCurve = function(level) {
     level = Math.max(1, Number(level) || 1);
     const layerCount = Math.min(12, 2 + Math.floor((level - 1) / 1.35));
     const total = Math.min(180, 18 + (level - 1) * 12);
     const kinds = Math.min(15, 5 + Math.floor((level - 1) * 1.2));
-    return {layerCount, total: Math.ceil(total / 3) * 3, kinds};
+    return {layerCount, total:Math.ceil(total/3)*3, kinds};
+  };
+  const baseSimulate = simulate;
+  simulate = function(cards, slotMax) {
+    const cs = cards.map(c => ({...c, type:typeof c.type === "string" ? {id:c.type} : c.type, gone:false}));
+    const tray = [];
+    let remaining = cs.length, steps = 0;
+    const covered = card => cs.some(o => !o.gone && o !== card && o.layer > card.layer && rectOverlap(card,o,.10));
+    while (remaining > 0 && steps++ < 20000) {
+      const free = cs.filter(c => !c.gone && !covered(c));
+      if (!free.length) return false;
+      const tail = tray.slice(-2);
+      let best = free.find(c => tail.length === 2 && tail[0].type.id === c.type.id && tail[1].type.id === c.type.id);
+      if (!best) best = free.find(c => tray.length && tray[tray.length-1].type.id === c.type.id);
+      if (!best) best = free[0];
+      if (tray.length >= slotMax) return false;
+      best.gone = true; remaining--; tray.push(best);
+      if (tray.length >= 3) {
+        const last = tray.slice(-3);
+        if (last.every(c => c.type.id === last[0].type.id)) tray.splice(-3,3);
+      }
+    }
+    return remaining === 0;
   };
   const originalBuild = buildLevel;
   buildLevel = function(level) {
@@ -1455,8 +1491,32 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
     const playable = [...originalTypes.slice(0, regularCount), ...extras.slice(0, specialCount)];
     SUSHI_TYPES.splice(0, SUSHI_TYPES.length, ...playable);
     const built = originalBuild(level);
-    for (let i = 0; i < built.order.length; i++) built.order[i].type = playable[Math.floor(i / 3) % playable.length];
+    for (let i=0;i<built.order.length;i++) built.order[i].type = playable[Math.floor(i/3) % playable.length];
     return built;
+  };
+  checkMatch = function() {
+    const tail = Game.tray.slice(-3);
+    const hit = tail.length === 3 && tail.every(c => c.type.id === tail[0].type.id);
+    if (hit) {
+      Game.busy = true;
+      tail.forEach(c => { if (c.tileEl) c.tileEl.classList.add("clearing"); });
+      Sound.match();
+      vibrate([10,30,10]);
+      const tr = trayEl.getBoundingClientRect();
+      showFloaty("+1", tr.left + tr.width/2, tr.top);
+      setTimeout(() => {
+        Game.tray.splice(-3,3);
+        Game.cleared++;
+        Game.history.length = 0;
+        renderTray();
+        updateHUD();
+        Game.busy = false;
+        checkEnd();
+      }, 260);
+    } else {
+      Game.busy = false;
+      checkEnd();
+    }
   };
 })();
 </script>
