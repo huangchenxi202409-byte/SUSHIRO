@@ -1418,7 +1418,7 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
 })();
 </script>
 
-<!-- Individually prepared food photos: larger one-product playable tiles -->
+<!-- Individually prepared food photos: gentle early progression -->
 <script>
 (() => {
   const originalTypes = SUSHI_TYPES.slice();
@@ -1444,14 +1444,15 @@ document.addEventListener('contextmenu', e=>e.preventDefault());
   levelCurve = function(level) {
     level = Math.max(1, Number(level) || 1);
     const layerCount = Math.min(12, 2 + Math.floor((level - 1) / 1.35));
-    const total = Math.min(180, 27 + (level - 1) * 12);
-    const kinds = Math.min(15, 10 + Math.floor((level - 1) * .7));
+    const total = Math.min(180, 18 + (level - 1) * 12);
+    const kinds = Math.min(15, 5 + Math.floor((level - 1) * 1.2));
     return {layerCount, total: Math.ceil(total / 3) * 3, kinds};
   };
   const originalBuild = buildLevel;
   buildLevel = function(level) {
-    const regularCount = Math.min(originalTypes.length, 4 + Math.floor((level - 1) * .5));
-    const playable = [...originalTypes.slice(0, regularCount), ...extras];
+    const regularCount = Math.min(originalTypes.length, 3 + Math.floor((level - 1) * .7));
+    const specialCount = Math.min(extras.length, 2 + (level - 1));
+    const playable = [...originalTypes.slice(0, regularCount), ...extras.slice(0, specialCount)];
     SUSHI_TYPES.splice(0, SUSHI_TYPES.length, ...playable);
     const built = originalBuild(level);
     for (let i = 0; i < built.order.length; i++) built.order[i].type = playable[Math.floor(i / 3) % playable.length];
